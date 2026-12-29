@@ -13,7 +13,7 @@
 
 ## Why I made it
 
-The big streaming services always have a row that says "For you". My own server had hundreds of films and shows, and only showed me what was added last. So I stood there scrolling, and ended up watching something I'd already seen.
+The big streaming services always have a row that says "For you". Jellyfin mostly shows what was added last. With a few hundred films and shows, the good ones you haven't seen disappear in the middle.
 
 I wanted that row at home. But without sending what my family watches to anybody.
 
