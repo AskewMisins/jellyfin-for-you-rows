@@ -1,0 +1,12 @@
+out/
+.nuget/
+bin/
+obj/
+tests/demo/
+*.log
+*.bak-*
+.env
+*.key
+*.pem
+*.pass
+*.db
