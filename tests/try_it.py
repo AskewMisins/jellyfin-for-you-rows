@@ -52,7 +52,7 @@ def set_up():
     time.sleep(3)
     for _ in range(90):
         scan = next(task for task in call("/ScheduledTasks", token=admin) if task["Key"] == "RefreshLibrary")
-        if scan["State"] == "Idle" and call("/Items/Counts", token=admin)["MovieCount"] >= 47:
+        if scan["State"] == "Idle" and call("/Items/Counts", token=admin)["MovieCount"] >= 50:
             break
         time.sleep(1)
 

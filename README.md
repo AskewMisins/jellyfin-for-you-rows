@@ -34,12 +34,58 @@ New rows on the home screen, under **Next Up**. Everybody gets their own.
 
 You need **Jellyfin 12.4** and an account that is an administrator. It takes about five minutes.
 
-The guide with pictures follows in a few minutes. In short: add the two addresses below under **Dashboard → Plugins → Repositories**, install **File Transformation** and **For You Rows**, and restart Jellyfin.
+### 1. Open the plugin settings
 
-```
-https://www.iamparadox.dev/jellyfin/plugins/manifest.json
-https://raw.githubusercontent.com/AskewMisins/jellyfin-for-you-rows/main/manifest.json
-```
+Click your picture at the top right, then **Dashboard**, and **Plugins** on the left.
+
+![The Plugins page. The button Manage Repositories has a red outline](docs/guide/1-plugins.jpg)
+
+Click **Manage Repositories** (1). A repository is just an address where Jellyfin looks for plugins.
+
+### 2. Add two addresses
+
+Click **New Repository**, and fill it in like this:
+
+![The window New Repository with three numbered outlines](docs/guide/2-address.jpg)
+
+1. A name. You can choose it yourself.
+2. The address.
+3. **Add.**
+
+Do that twice, once for each of these:
+
+| Name | Address |
+|---|---|
+| File Transformation | `https://www.iamparadox.dev/jellyfin/plugins/manifest.json` |
+| For You Rows | `https://raw.githubusercontent.com/AskewMisins/jellyfin-for-you-rows/main/manifest.json` |
+
+**File Transformation** isn't made by me. It lets plugins add something to Jellyfin's web page without changing its files, and this plugin needs it.
+
+### 3. Install both
+
+Go back to **Plugins**.
+
+![The list of plugins with three numbered outlines](docs/guide/3-find.jpg)
+
+1. Choose **Available**.
+2. Type the name.
+3. Click the plugin.
+
+![The page of the plugin. The button Install has a red outline](docs/guide/4-install.jpg)
+
+Click **Install**. Jellyfin warns you that plugins from others can be risky. That's true for every plugin, and a good reason to only take ones you trust. All the code of this one is on this page.
+
+Do this for **File Transformation** and for **For You Rows**.
+
+### 4. Restart Jellyfin
+
+![The dashboard. The button Restart has a red outline](docs/guide/5-restart.jpg)
+
+Go to **Dashboard** and click **Restart**. Anybody who is watching right now gets cut off, so ask first.
+
+### 5. Look at the home screen
+
+Wait a minute and open Jellyfin again. The new rows are under **Next Up**. If you don't see them, press Ctrl + F5 once.
 
 ## How it decides
 

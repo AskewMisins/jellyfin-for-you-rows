@@ -10,7 +10,9 @@ import sys
 from pathlib import Path
 from xml.sax.saxutils import escape
 
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image
+
+from paint import poster
 
 # name, year, rating, score, genres, tags, director, actors, series of films
 FILMS = [
@@ -61,6 +63,9 @@ FILMS = [
     ("The House on Marrow Hill", 2023, "R", 6.7, "Horror,Mystery", "haunted house,small town", "Ivo Kern", "Paul Dent,Greta Shaw", ""),
     ("Paper Boats", 2016, "G", 7.2, "Family,Animation", "lake,friendship,summer", "Noel Park", "Pip Rowan,Joy Ames", ""),
     ("Grandpa's Submarine", 2021, "G", 7.4, "Family,Animation", "pirates,animals,adventure", "Tilda Byrne", "Sam Otter,Joy Ames", ""),
+    ("Nothing But Net", 2022, "PG-13", 7.5, "Sport,Comedy", "basketball,team,small town", "Bo Larkin", "Ty Marsh,Coco Bell", ""),
+    ("Third String", 2019, "PG-13", 7.2, "Sport,Drama", "basketball,team", "Bo Larkin", "Coco Bell,Ty Marsh", ""),
+    ("The Goalkeeper's Cat", 2023, "PG-13", 7.7, "Sport,Comedy", "football,animals,small town", "Bo Larkin", "Ty Marsh,Leo Tran", ""),
 ]
 SHOWS = [
     ("Station Eleven-B", 2021, "TV-14", 8.1, "Science Fiction,Drama", "space,isolation,team", "Mara Lindqvist", "Tom Averill,Lena Marsh"),
@@ -68,42 +73,6 @@ SHOWS = [
     ("Robots Anonymous", 2022, "TV-14", 7.7, "Science Fiction,Comedy", "robot,artificial intelligence", "Priya Nand", "Suri Pham,Dale Okoro"),
     ("The Con Room", 2020, "TV-14", 7.6, "Crime,Comedy", "con artist,heist,team", "Oscar Brandt", "Nadia Cole,Ben Achebe"),
 ]
-COLOURS = {
-    "Science Fiction": ("#12264f", "#4aa3d8"), "Crime": ("#2a1a1a", "#b8442e"), "Romance": ("#7a2c52", "#f2a37a"),
-    "Horror": ("#0d1412", "#4d6b57"), "Family": ("#2f7d6b", "#f5cf5b"),
-}
-
-
-def font(size: int) -> ImageFont.FreeTypeFont:
-    path = subprocess.run(["fc-match", "-f", "%{file}", "sans:bold"], capture_output=True, text=True, check=True).stdout
-    return ImageFont.truetype(path, size)
-
-
-def picture(name: str, genre: str, size: tuple[int, int], file: Path) -> None:
-    """A poster of simple shapes, always the same for the same name."""
-    top, bottom = (tuple(int(c[i:i + 2], 16) for i in (1, 3, 5)) for c in COLOURS[genre])
-    width, height = size
-    image = Image.new("RGB", size)
-    draw = ImageDraw.Draw(image, "RGBA")
-    for y in range(height):
-        draw.line((0, y, width, y), fill=tuple(int(a + (b - a) * y / height) for a, b in zip(top, bottom)))
-    seed = sum(ord(c) * (i + 3) for i, c in enumerate(name))
-    for i in range(6):
-        seed = (seed * 1103515245 + 12345) % 2**31
-        x, y, r = seed % width, (seed // 7) % height, 30 + seed % (width // 3)
-        box = (x - r, y - r, x + r, y + r)
-        shape = draw.ellipse if (seed // 11) % 2 else draw.rectangle
-        shape(box, fill=(255, 255, 255, 16 + seed % 34))
-    if height > width:
-        lines, line = [], ""
-        for word in name.split():
-            if len(line + word) > 11 and line:
-                lines.append(line.strip())
-                line = ""
-            line += word + " "
-        lines.append(line.strip())
-        draw.multiline_text((36, height - 70 - 66 * len(lines)), "\n".join(lines), font=font(54), fill="white", spacing=10)
-    image.save(file, quality=88)
 
 
 def nfo(kind: str, name: str, year: int, rating: str, score: float, genres: str, tags: str, director: str, actors: str, series: str = "") -> str:
@@ -142,13 +111,14 @@ def main() -> None:
         folder.mkdir(parents=True, exist_ok=True)
         (folder / f"{folder.name}.mkv").write_bytes(clip)
         (folder / "movie.nfo").write_text(nfo("movie", *film))
-        picture(film[0], film[4].split(",")[0], (600, 900), folder / "poster.jpg")
-        picture(film[0], film[4].split(",")[0], (1280, 720), folder / "backdrop.jpg")
+        poster(film[0], folder / "poster.jpg")
+        with Image.open(folder / "poster.jpg") as drawing:
+            drawing.crop((0, 260, 600, 598)).resize((1280, 721)).save(folder / "backdrop.jpg")
     for show in SHOWS:
         folder = top / "Shows" / f"{show[0]} ({show[1]})"
         (folder / "Season 01").mkdir(parents=True, exist_ok=True)
         (folder / "tvshow.nfo").write_text(nfo("tvshow", *show))
-        picture(show[0], show[4].split(",")[0], (600, 900), folder / "poster.jpg")
+        poster(show[0], folder / "poster.jpg")
         for number in range(1, 7):
             (folder / "Season 01" / f"{show[0]} S01E{number:02}.mkv").write_bytes(clip)
     print(len(FILMS), "films and", len(SHOWS), "shows in", top)
